@@ -1,17 +1,20 @@
 import { toast } from "react-toastify";
 import instance from "./instance";
 import { RegisterData, SignInData } from "../config/types";
-
+import { socket } from "@/socket/socket";
 
 interface RefreshTokenData {
   adminId: string;
 }
-
 export const signIn = async (data: SignInData) => {
   try {
     const res = await instance.post("/auth/signin", data);
     localStorage.setItem("access_token", res.data.access_token);
     localStorage.setItem("user_id", res.data.user_id);
+
+    socket.io.opts.query = { userId: res.data.user_id };
+    socket.connect();
+
     return res.data;
   } catch (e: any) {
     throw e;

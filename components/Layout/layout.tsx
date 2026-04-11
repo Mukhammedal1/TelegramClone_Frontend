@@ -210,7 +210,7 @@ const LayoutPage = ({ children }: { children: React.ReactNode }) => {
                               : chat.sender.name}
                           </span>
                           <p>
-                            {chat.messages[0]?.content || "No messages yet"}
+                            {chat.messages?.[0]?.content || "No messages yet"}
                           </p>
                         </TextWrapper>
                       </FlexWrapper>

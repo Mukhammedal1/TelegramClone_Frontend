@@ -38,7 +38,6 @@ export default function NewUserChatPage() {
   const [isOnline, setIsOnline] = useState(false);
   const canFetchChat = Boolean(userId && newUserId);
 
-
   const { data: receiver, isLoading } = useGetUserById(newUserId ?? 0);
   const { data: chat, isLoading: chatLoading } = useGetChatBySenderReceiver({
     sender: userId ?? 2,
@@ -64,8 +63,14 @@ export default function NewUserChatPage() {
 
   // Socket user status listener
   useEffect(() => {
-    const handleUserStatus = (userIdSocket: number, status: boolean) => {
-      if (userIdSocket === newUserId) setIsOnline(status);
+    const handleUserStatus = ({
+      userId,
+      status,
+    }: {
+      userId: number;
+      status: boolean;
+    }) => {
+      if (userId === newUserId) setIsOnline(status);
     };
     socket.on("user_status", handleUserStatus);
     return () => {
@@ -129,6 +134,16 @@ export default function NewUserChatPage() {
   }, [chatId, userId]);
 
   useEffect(() => {
+    socket.on("new_chat", (chat) => {
+      setChatId(chat.id);
+      socket.emit("join_chat", chat.id);
+    });
+    return () => {
+      socket.off("new_chat");
+    };
+  }, []);
+
+  useEffect(() => {
     const handleReadUpdate = ({
       chatId: updatedChatId,
     }: {
@@ -137,9 +152,7 @@ export default function NewUserChatPage() {
       if (updatedChatId !== chatId) return;
 
       setMessages((prev) =>
-        prev.map((msg) =>
-          msg.sender.id === userId ? { ...msg } : msg,
-        ),
+        prev.map((msg) => (msg.sender.id === userId ? { ...msg } : msg)),
       );
     };
 
